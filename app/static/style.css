@@ -1,0 +1,24 @@
+
+:root{--red:#a80e18;--red2:#d51d25;--gold:#f4c84a;--ink:#252525;--muted:#687080}
+*{box-sizing:border-box}body{margin:0;background:#f5f2ed;color:var(--ink);font:15px "Segoe UI",Arial,sans-serif}
+.top{height:116px;background:linear-gradient(105deg,#a6000b,#e01b22 60%,#9d0008);color:#ffe17a;display:flex;align-items:center;padding:14px 28px;gap:24px;border-bottom:5px solid #f4c84a}
+.flag{width:90px;height:70px;background:#d90016;border:1px solid #ffcf55;display:grid;place-items:center;box-shadow:0 3px 10px #7008}
+.flag span{font-size:48px;color:#ffdf45;line-height:1}
+.brand h1{margin:0;font-family:Georgia,serif;font-size:30px;letter-spacing:1px}.brand p{margin:4px 0 0;font:bold italic 20px Georgia;color:#fff1b7}
+.header-right{margin-left:auto;font-weight:700;letter-spacing:1px;color:#fff2c8}
+.shell{display:grid;grid-template-columns:235px 1fr;min-height:calc(100vh - 160px)}
+aside{background:linear-gradient(#990710,#bd111b);padding:18px 12px;display:flex;flex-direction:column;gap:5px}
+aside a{color:white;text-decoration:none;padding:12px 13px;border-radius:7px;font-weight:600}aside a:hover{background:#e34829}
+.side-foot{margin-top:auto;text-align:center;color:#ffe28c;padding:20px 4px;border-top:1px solid #e76c62;font-weight:700}.side-foot small{font-weight:400}
+main{min-width:0;padding:0 22px 28px}.bar{height:54px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e5d9d0;margin-bottom:14px}
+.welcome{background:linear-gradient(120deg,#fff0ce,#fff9eb);border:1px solid #f1d69b;border-radius:12px;text-align:center;padding:26px 20px;margin-bottom:18px;color:#a80e18}
+.welcome h2{font: bold 25px Georgia;margin:0 auto 8px;max-width:1050px}.welcome p{font-style:italic;color:#6d271d;margin:0 0 14px}
+.panel,article{background:white;border:1px solid #e8d9d0;border-radius:11px;padding:20px;margin:15px 0;box-shadow:0 3px 12px #6e25100a}
+.panel h2{margin:0 0 15px;color:#a90e18;font-size:21px}.panel h3{color:#8d151a}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid3 article{text-align:center;margin:0}.metric{font-size:34px;font-weight:800;color:#bd1822}.metric.small{font-size:18px;margin:8px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.tile{background:#eaf3ff;border:1px solid #b5d2f2;border-radius:12px;padding:20px;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:30px;color:#1163b4}.tile b{font-size:17px;color:#173b64}.tile span{font-size:14px;background:#1267c4;color:white;border-radius:6px;padding:9px 16px}.tile.green{background:#eef9ef;color:#16813c;border-color:#b9dfbf}.tile.green span{background:#16813c}.tile.purple{background:#f5efff;color:#7134b5;border-color:#d8c5f4}.tile.purple span{background:#7134b5}
+label{display:block;margin:12px 0 6px;font-weight:650}input,select,textarea{width:100%;padding:11px;border:1px solid #cfc8c2;border-radius:7px;background:#fff;font:inherit;margin-bottom:5px}button,.btn{border:0;background:#b10f1a;color:white;padding:11px 18px;border-radius:7px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;margin-top:12px}button:hover,.btn:hover{background:#d42a2e}.btn.light{background:#eee;color:#5a3030}
+.narrow{max-width:540px;margin:30px auto}.muted{color:var(--muted);font-size:13px}.alert{padding:12px 15px;border-radius:8px;margin:14px 0;background:#eaf3ff;border:1px solid #c5d9f0}.alert.warn{background:#fff5dc;border-color:#f0d28b}.alert.error{background:#fff0f0;border-color:#e9b2b2}.alert.success{background:#eaf8ee;border-color:#b9dfc2}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}th,td{border:1px solid #e5ded8;padding:9px;text-align:left;vertical-align:top}th{background:#a90e18;color:white}tr:nth-child(even){background:#fffaf5}.inline{display:inline-block;margin:0 3px}.inline button{padding:6px 8px;margin:0;font-size:12px}
+footer{text-align:center;padding:15px;background:#9e0710;color:#ffe7a4;font-size:13px}
+@media(max-width:850px){.shell{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,1fr)}.side-foot{grid-column:1/-1}.grid3,.actions{grid-template-columns:1fr}.top{height:auto}.header-right{display:none}main{padding:0 12px}.welcome h2{font-size:20px}}
