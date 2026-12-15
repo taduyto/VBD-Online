@@ -209,28 +209,145 @@ def analyze_docx(path):
             issues.append((0,"Thứ tự đề mục",f"Chuỗi số chuyển từ {a} sang {b}","Kiểm tra lại thứ tự và tính liên tục của đề mục", ""))
     return issues, len(doc.paragraphs)
 
-def make_pdf(filename, issues, paragraph_count, output):
-    styles=getSampleStyleSheet()
-    styles.add(ParagraphStyle(name="VN", parent=styles["BodyText"], fontName="Helvetica", fontSize=9, leading=13))
-    styles.add(ParagraphStyle(name="TitleVN", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=16, leading=20, alignment=TA_CENTER))
-    story=[Paragraph("BÁO CÁO KẾT QUẢ RÀ SOÁT VĂN BẢN",styles["TitleVN"]),Spacer(1,8),
-           Paragraph(f"<b>Tệp:</b> {html.escape(filename)}",styles["VN"]),
-           Paragraph(f"<b>Thời điểm:</b> {datetime.now().strftime('%d/%m/%Y %H:%M')}",styles["VN"]),
-           Paragraph(f"<b>Số đoạn văn đã đọc:</b> {paragraph_count} &nbsp;&nbsp; <b>Số điểm cần kiểm tra:</b> {len(issues)}",styles["VN"]),Spacer(1,12)]
-    if not issues:
-        story.append(Paragraph("Không phát hiện lỗi thuộc các quy tắc cơ bản đang bật trong bản dùng thử. Điều này không đồng nghĩa văn bản đã đáp ứng đầy đủ mọi quy định.",styles["VN"]))
-    else:
-        data=[["STT","Vị trí đoạn","Nhóm lỗi","Nội dung phát hiện","Gợi ý xử lý"]]
-        for i,(p,cat,found,suggest,context) in enumerate(issues,1):
-            data.append([str(i),str(p) if p else "Toàn văn",cat,Paragraph(html.escape(found),styles["VN"]),Paragraph(html.escape(suggest),styles["VN"])])
-        t=Table(data,colWidths=[10*mm,18*mm,28*mm,48*mm,55*mm],repeatRows=1)
-        t.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#9f1018")),("TEXTCOLOR",(0,0),(-1,0),colors.white),
-          ("GRID",(0,0),(-1,-1),0.4,colors.HexColor("#cccccc")),("VALIGN",(0,0),(-1,-1),"TOP"),
-          ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),("FONTSIZE",(0,0),(-1,-1),8),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#fff8ee")]),("LEFTPADDING",(0,0),(-1,-1),5),("RIGHTPADDING",(0,0),(-1,-1),5),("TOPPADDING",(0,0),(-1,-1),6),("BOTTOMPADDING",(0,0),(-1,-1),6)]))
-        story.extend([t,Spacer(1,12)])
-    story.append(Paragraph("<b>Phạm vi và giới hạn:</b> Báo cáo được tạo tự động từ bộ quy tắc mẫu. Căn cứ pháp lý trong Kho quy định mẫu chưa phải văn bản chính thức; không sử dụng kết quả này làm căn cứ trình ký khi chưa được quản trị viên cập nhật, xác minh kho quy định và cán bộ có thẩm quyền kiểm tra.",styles["VN"]))
-    SimpleDocTemplate(str(output),pagesize=A4,rightMargin=16*mm,leftMargin=16*mm,topMargin=16*mm,bottomMargin=16*mm).build(story)
 
+def make_pdf(filename, issues, paragraph_count, output):
+    # Đăng ký phông chữ Unicode tiếng Việt
+    font_dir = Path(__file__).resolve().parent / "fonts"
+    regular_font = font_dir / "DejaVuSans.ttf"
+    bold_font = font_dir / "DejaVuSans-Bold.ttf"
+
+    if not regular_font.exists() or not bold_font.exists():
+        raise FileNotFoundError(
+            "Không tìm thấy phông chữ DejaVu trong thư mục app/fonts."
+        )
+
+    pdfmetrics.registerFont(TTFont("DejaVu", str(regular_font)))
+    pdfmetrics.registerFont(TTFont("DejaVu-Bold", str(bold_font)))
+
+    pdfmetrics.registerFontFamily(
+        "DejaVu",
+        normal="DejaVu",
+        bold="DejaVu-Bold",
+        italic="DejaVu",
+        boldItalic="DejaVu-Bold"
+    )
+
+    # Thiết lập kiểu chữ
+    styles = getSampleStyleSheet()
+
+    styles.add(ParagraphStyle(
+        name="VN",
+        parent=styles["BodyText"],
+        fontName="DejaVu",
+        fontSize=9,
+        leading=13
+    ))
+
+    styles.add(ParagraphStyle(
+        name="TitleVN",
+        parent=styles["Title"],
+        fontName="DejaVu-Bold",
+        fontSize=16,
+        leading=20,
+        alignment=TA_CENTER
+    ))
+
+    story = [
+        Paragraph(
+            "BÁO CÁO KẾT QUẢ RÀ SOÁT VĂN BẢN",
+            styles["TitleVN"]
+        ),
+        Spacer(1, 8),
+        Paragraph(
+            f"<b>Tệp:</b> {html.escape(filename)}",
+            styles["VN"]
+        ),
+        Paragraph(
+            f"<b>Thời điểm:</b> {datetime.now().strftime('%d/%m/%Y %H:%M')}",
+            styles["VN"]
+        ),
+        Paragraph(
+            f"<b>Số đoạn văn đã đọc:</b> {paragraph_count} "
+            f"&nbsp;&nbsp; <b>Số điểm cần kiểm tra:</b> {len(issues)}",
+            styles["VN"]
+        ),
+        Spacer(1, 12)
+    ]
+
+    if not issues:
+        story.append(Paragraph(
+            "Không phát hiện lỗi thuộc các quy tắc cơ bản đang bật "
+            "trong bản dùng thử. Điều này không đồng nghĩa văn bản "
+            "đã đáp ứng đầy đủ mọi quy định.",
+            styles["VN"]
+        ))
+    else:
+        data = [[
+            "STT",
+            "Vị trí đoạn",
+            "Nhóm lỗi",
+            "Nội dung phát hiện",
+            "Gợi ý xử lý"
+        ]]
+
+        for i, (p, cat, found, suggest, context) in enumerate(issues, 1):
+            data.append([
+                str(i),
+                str(p) if p else "Toàn văn",
+                Paragraph(html.escape(str(cat)), styles["VN"]),
+                Paragraph(html.escape(str(found)), styles["VN"]),
+                Paragraph(html.escape(str(suggest)), styles["VN"])
+            ])
+
+        t = Table(
+            data,
+            colWidths=[
+                10 * mm,
+                18 * mm,
+                28 * mm,
+                48 * mm,
+                55 * mm
+            ],
+            repeatRows=1
+        )
+
+        t.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#9f1018")),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cccccc")),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("FONTNAME", (0, 0), (-1, 0), "DejaVu-Bold"),
+            ("FONTNAME", (0, 1), (-1, -1), "DejaVu"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                colors.white,
+                colors.HexColor("#fff8ee")
+            ]),
+            ("LEFTPADDING", (0, 0), (-1, -1), 5),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+            ("TOPPADDING", (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6)
+        ]))
+
+        story.extend([t, Spacer(1, 12)])
+
+    story.append(Paragraph(
+        "<b>Phạm vi và giới hạn:</b> Báo cáo được tạo tự động "
+        "từ bộ quy tắc mẫu. Căn cứ pháp lý trong Kho quy định mẫu "
+        "chưa phải văn bản chính thức; không sử dụng kết quả này "
+        "làm căn cứ trình ký khi chưa được quản trị viên cập nhật, "
+        "xác minh kho quy định và cán bộ có thẩm quyền kiểm tra.",
+        styles["VN"]
+    ))
+
+    SimpleDocTemplate(
+        str(output),
+        pagesize=A4,
+        rightMargin=16 * mm,
+        leftMargin=16 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm
+    ).build(story)
 @app.post("/review")
 async def review_upload(request: Request, file: UploadFile=File(...), scope: str=Form("basic")):
     u=require_user(request)
